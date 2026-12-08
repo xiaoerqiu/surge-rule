@@ -16,11 +16,6 @@ DOMAIN-SUFFIX,bntrace.com
 DOMAIN-SUFFIX,saasexch.cc
 DOMAIN-SUFFIX,saasexch.com
 
-
-# NAME: Bybit RuleSet Complete
-# AUTHOR: Merged
-# UPDATE: 2026-05-03
-
 # --- 域名后缀匹配 (Domain Suffix) ---
 DOMAIN-SUFFIX,bybit.com
 DOMAIN-SUFFIX,bybit.biz
@@ -54,6 +49,12 @@ IP-CIDR,150.109.230.182/32,no-resolve
 IP-CIDR,142.251.215.234/32,no-resolve
 IP-CIDR,43.133.241.84/32,no-resolve
 IP-CIDR,3.160.150.37/32,no-resolve
+
+# --- bitget域名后缀匹配 (Domain Suffix) ---
+DOMAIN-SUFFIX,bgw.live
+DOMAIN-SUFFIX,bwb.online
+DOMAIN-SUFFIX,bitkeep.com
+
 
 DOMAIN,bybit-exchange.github.io
 DOMAIN,bybit.ada.support
