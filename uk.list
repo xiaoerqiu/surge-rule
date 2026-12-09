@@ -1,0 +1,6 @@
+# 沃达丰英国 Wi-Fi Calling
+DOMAIN-SUFFIX,mnc015.mcc234.pub.3gppnetwork.org
+DOMAIN-SUFFIX,vodafone.com
+DOMAIN-SUFFIX,ondemandconnectivity.com
+# 兜底:英国 IP 的 IKE/NAT-T 流量
+AND,((GEOIP,GB),(PROTOCOL,UDP),(OR,((DEST-PORT,500),(DEST-PORT,4500))))
