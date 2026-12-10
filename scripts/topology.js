@@ -381,8 +381,9 @@ function pickPolicy(fixedGroup) {
 }
 
 async function handlePanel() {
-  const args = query(typeof $argument === "string" ? $argument : "");
-  const group = (args.group || "").trim();
+  // 参数整体是 group=<名称>；节点名里可能有 & 或 =，所以不按查询串拆分
+  const rawArg = typeof $argument === "string" ? $argument : "";
+  const group = rawArg.replace(/^\s*group=/, "").trim();
   const fixed = group && group !== "自动跟随" ? group : "";
   const pick = pickPolicy(fixed);
   const policy = pick.policy;
