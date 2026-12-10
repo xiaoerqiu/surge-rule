@@ -1,0 +1,15 @@
+#!name = 节点拓扑
+#!desc = 探测节点的入口、出口 IP 及其 ASN、运营商和地区。浏览器打开 http://topo.test 点选任一节点探测；面板显示指定策略组当前节点。
+#!category = Tools
+#!arguments = 面板策略组:🚀 手动切换
+#!arguments-desc = 面板策略组：面板显示这个策略组当前选中的节点（会逐层展开嵌套的策略组）。
+
+[Panel]
+节点拓扑 = script-name=节点拓扑面板,update-interval=3600
+
+[Script]
+节点拓扑网页 = type=http-request,pattern=^https?:\/\/topo\.test(:\d+)?\/,requires-body=0,timeout=120,script-path=https://raw.githubusercontent.com/xiaoerqiu/surge-rule/main/scripts/topology.js
+节点拓扑面板 = type=generic,timeout=60,script-path=https://raw.githubusercontent.com/xiaoerqiu/surge-rule/main/scripts/topology.js,argument=group={{{面板策略组}}}
+
+[MITM]
+hostname = %APPEND% topo.test
