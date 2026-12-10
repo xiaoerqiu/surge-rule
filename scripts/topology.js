@@ -327,9 +327,8 @@ async function handleRequest() {
 function ownerText(o) {
   if (!o) return "未知";
   if (o.private) return o.org;
-  const where = [o.country, o.city].filter(Boolean).join(" ");
-  const who = o.isp || o.org || "";
-  return [where, o.asn, who].filter(Boolean).join(" · ");
+  const who = [o.asn, o.isp || o.org].filter(Boolean).join(" ");
+  return [o.country, who].filter(Boolean).join(" · ");
 }
 
 const KEY_DECISIONS = "topology.decisions";
@@ -411,18 +410,24 @@ async function handlePanel() {
     writeJSON(KEY_CACHE, { policy, at: Date.now(), result: r });
   }
 
-  const title = "节点拓扑 · " + policy;
+  const title = policy; // 只放节点名，图标已表明是拓扑面板，避免标题折行
   if (r.error && !r.entryIP) {
     return $done({ title, content: r.error, icon: "exclamationmark.triangle", "icon-color": "#E5484D" });
   }
-  const lines = [];
-  if (pick.via && pick.via !== policy) lines.push("策略组：" + pick.via);
-  if (r.chain && r.chain.length) lines.push("前置：" + r.chain.join(" → "));
+  // 紧凑排版：3 行，避免面板在策略组页里占太多空间
+  const viaName = pick.via && pick.via !== policy ? pick.via.replace(/^\S+\s+/, "") : "";
+  const head = [
+    viaName,
+    r.chain && r.chain.length ? "经 " + r.chain.join(" → ") : "",
+    r.relay,
+    r.latency + " ms",
+    r.colo,
+  ].filter(Boolean);
+  const lines = [head.join(" · ")];
   if (r.isDirect) lines.push("直连，无代理入口");
-  else lines.push("入口：" + (r.entryIP || "未知") + "  " + ownerText(r.entry));
-  lines.push("出口：" + (r.exitIP || "未知") + "  " + ownerText(r.exit));
-  lines.push((r.relay ? r.relay + " · " : "") + "延迟 " + r.latency + " ms" + (r.colo ? " · CF " + r.colo : ""));
-  if (pick.fallback) lines.push("在任一策略组切换节点后，面板会自动跟随");
+  else lines.push("入 " + (r.entryIP || "未知") + " · " + ownerText(r.entry));
+  lines.push("出 " + (r.exitIP || "未知") + " · " + ownerText(r.exit));
+  if (pick.fallback) lines.push("切换任一策略组的节点后自动跟随");
   $done({
     title,
     content: lines.join("\n"),
