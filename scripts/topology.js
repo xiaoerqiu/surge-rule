@@ -350,24 +350,29 @@ function writeJSON(key, value) {
 }
 
 // 决定面板要测哪个节点
-function pickPolicy(fixedGroup) {
+async function pickPolicy(fixedGroup) {
   let details = {};
   try {
     details = $surge.selectGroupDetails() || {};
   } catch (e) {}
-  const decisions = details.decisions || {};
+  const all = details.decisions || {};
   const leaf = (name) => {
-    for (let i = 0; i < 8 && decisions[name]; i++) name = decisions[name];
+    for (let i = 0; i < 8 && all[name]; i++) name = all[name];
     return name;
   };
 
   if (fixedGroup) return { policy: leaf(fixedGroup), via: fixedGroup };
 
+  // 只看当前配置里的策略组，按配置中的顺序排列
+  const order = ((await api("GET", "/v1/policies"))["policy-groups"] || []).filter((g) => g in all);
+  const decisions = {};
+  order.forEach((g) => (decisions[g] = all[g]));
+
   // 自动跟随：和上次记录的各组选择对比，找出刚被切换的组
   const prev = readJSON(KEY_DECISIONS);
   writeJSON(KEY_DECISIONS, decisions);
   if (prev) {
-    const changed = Object.keys(decisions).filter((g) => prev[g] !== decisions[g]);
+    const changed = order.filter((g) => g in prev && prev[g] !== decisions[g]);
     if (changed.length) {
       // 优先选「直接选中了节点」的组，其次是选中了子策略组的组
       const g = changed.find((x) => !decisions[decisions[x]]) || changed[0];
@@ -375,9 +380,12 @@ function pickPolicy(fixedGroup) {
     }
   }
   const last = readJSON(KEY_LAST);
-  if (last && last.policy) return last;
-  const first = Object.keys(decisions)[0];
-  return first ? { policy: leaf(first), via: first } : { policy: "" };
+  if (last && last.policy && last.followed) return last;
+
+  // 还没检测到切换：显示配置里第一个最终落到代理节点的策略组
+  const isBuiltin = (n) => /^(DIRECT|REJECT(-.*)?)$/i.test(n);
+  const g = order.find((x) => !isBuiltin(leaf(x))) || order[0];
+  return g ? { policy: leaf(g), via: g, fallback: true } : { policy: "" };
 }
 
 async function handlePanel() {
@@ -385,12 +393,13 @@ async function handlePanel() {
   const rawArg = typeof $argument === "string" ? $argument : "";
   const group = rawArg.replace(/^\s*group=/, "").trim();
   const fixed = group && group !== "自动跟随" ? group : "";
-  const pick = pickPolicy(fixed);
+  const pick = await pickPolicy(fixed);
   const policy = pick.policy;
   if (!policy) {
     return $done({ title: "节点拓扑", content: "没有找到可探测的节点", style: "alert" });
   }
-  writeJSON(KEY_LAST, { policy, via: pick.via });
+  // 只记住真正跟随到的节点；默认显示的不记，免得盖掉之后的跟随结果
+  if (!pick.fallback) writeJSON(KEY_LAST, { policy, via: pick.via, followed: !fixed });
 
   const forced = typeof $trigger !== "undefined" && $trigger === "button";
   const cache = readJSON(KEY_CACHE);
@@ -413,6 +422,7 @@ async function handlePanel() {
   else lines.push("入口：" + (r.entryIP || "未知") + "  " + ownerText(r.entry));
   lines.push("出口：" + (r.exitIP || "未知") + "  " + ownerText(r.exit));
   lines.push((r.relay ? r.relay + " · " : "") + "延迟 " + r.latency + " ms" + (r.colo ? " · CF " + r.colo : ""));
+  if (pick.fallback) lines.push("在任一策略组切换节点后，面板会自动跟随");
   $done({
     title,
     content: lines.join("\n"),
