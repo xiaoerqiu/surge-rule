@@ -452,7 +452,7 @@ var PAGE = `<!DOCTYPE html>
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 h1{font-size:20px;margin:0 0 8px}
 .bar{display:flex;gap:8px}
-input,select{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+input,select{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 select{flex:0 0 40%}
 button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--accent);color:#fff}
 button.ghost{background:transparent;color:var(--accent);padding:4px 8px}
