@@ -2,7 +2,8 @@
  * Surge 节点拓扑探测
  *
  * 1. 网页：浏览器打开 http://topo.test ，列出全部节点和策略组，点击任一节点即可探测。
- * 2. 面板：显示指定策略组当前所选节点的入口与出口，点按刷新。
+ * 2. 面板：自动跟随你刚在任一策略组里选中的节点（也可固定某个策略组），点按刷新。
+ *    打开或链接到 http://topo.test/?policy=节点名 会直接探测该节点。
  *
  * 探测方法：
  * - 出口：经该节点请求 Cloudflare trace，得到出口 IP、机房和国家。
@@ -274,17 +275,6 @@ async function listPolicies() {
   return { proxies: all.proxies || [], groups };
 }
 
-function resolveSelected(group, depth) {
-  let details = {};
-  try {
-    details = $surge.selectGroupDetails() || {};
-  } catch (e) {}
-  const decisions = details.decisions || {};
-  let name = group;
-  for (let i = 0; i < (depth || 8) && decisions[name]; i++) name = decisions[name];
-  return name;
-}
-
 /* ---------------- 网页 ---------------- */
 
 function respond(body, type, status) {
@@ -342,24 +332,88 @@ function ownerText(o) {
   return [where, o.asn, who].filter(Boolean).join(" · ");
 }
 
-async function handlePanel() {
-  const args = query(typeof $argument === "string" ? $argument.replace(/,/g, "&") : "");
-  const group = args.group || "";
-  const policy = group ? resolveSelected(group) : "";
-  if (!policy) {
-    return $done({ title: "节点拓扑", content: "请在模块参数里填写要显示的策略组", style: "alert" });
+const KEY_DECISIONS = "topology.decisions";
+const KEY_LAST = "topology.last";
+const KEY_CACHE = "topology.cache";
+const CACHE_TTL = 120 * 1000; // 同一节点 2 分钟内不重复探测，点按刷新按钮除外
+
+function readJSON(key) {
+  try {
+    return JSON.parse($persistentStore.read(key) || "null");
+  } catch (e) {
+    return null;
   }
-  const r = await probe(policy);
+}
+
+function writeJSON(key, value) {
+  $persistentStore.write(JSON.stringify(value), key);
+}
+
+// 决定面板要测哪个节点
+function pickPolicy(fixedGroup) {
+  let details = {};
+  try {
+    details = $surge.selectGroupDetails() || {};
+  } catch (e) {}
+  const decisions = details.decisions || {};
+  const leaf = (name) => {
+    for (let i = 0; i < 8 && decisions[name]; i++) name = decisions[name];
+    return name;
+  };
+
+  if (fixedGroup) return { policy: leaf(fixedGroup), via: fixedGroup };
+
+  // 自动跟随：和上次记录的各组选择对比，找出刚被切换的组
+  const prev = readJSON(KEY_DECISIONS);
+  writeJSON(KEY_DECISIONS, decisions);
+  if (prev) {
+    const changed = Object.keys(decisions).filter((g) => prev[g] !== decisions[g]);
+    if (changed.length) {
+      // 优先选「直接选中了节点」的组，其次是选中了子策略组的组
+      const g = changed.find((x) => !decisions[decisions[x]]) || changed[0];
+      return { policy: leaf(g), via: g, changed: true };
+    }
+  }
+  const last = readJSON(KEY_LAST);
+  if (last && last.policy) return last;
+  const first = Object.keys(decisions)[0];
+  return first ? { policy: leaf(first), via: first } : { policy: "" };
+}
+
+async function handlePanel() {
+  const args = query(typeof $argument === "string" ? $argument : "");
+  const group = (args.group || "").trim();
+  const fixed = group && group !== "自动跟随" ? group : "";
+  const pick = pickPolicy(fixed);
+  const policy = pick.policy;
+  if (!policy) {
+    return $done({ title: "节点拓扑", content: "没有找到可探测的节点", style: "alert" });
+  }
+  writeJSON(KEY_LAST, { policy, via: pick.via });
+
+  const forced = typeof $trigger !== "undefined" && $trigger === "button";
+  const cache = readJSON(KEY_CACHE);
+  let r;
+  if (!forced && cache && cache.policy === policy && Date.now() - cache.at < CACHE_TTL) {
+    r = cache.result;
+  } else {
+    r = await probe(policy);
+    writeJSON(KEY_CACHE, { policy, at: Date.now(), result: r });
+  }
+
+  const title = "节点拓扑 · " + policy;
   if (r.error && !r.entryIP) {
-    return $done({ title: "节点拓扑 · " + policy, content: r.error, icon: "exclamationmark.triangle", "icon-color": "#E5484D" });
+    return $done({ title, content: r.error, icon: "exclamationmark.triangle", "icon-color": "#E5484D" });
   }
   const lines = [];
+  if (pick.via && pick.via !== policy) lines.push("策略组：" + pick.via);
   if (r.chain && r.chain.length) lines.push("前置：" + r.chain.join(" → "));
-  lines.push("入口：" + (r.entryIP || "未知") + "  " + ownerText(r.entry));
+  if (r.isDirect) lines.push("直连，无代理入口");
+  else lines.push("入口：" + (r.entryIP || "未知") + "  " + ownerText(r.entry));
   lines.push("出口：" + (r.exitIP || "未知") + "  " + ownerText(r.exit));
   lines.push((r.relay ? r.relay + " · " : "") + "延迟 " + r.latency + " ms" + (r.colo ? " · CF " + r.colo : ""));
   $done({
-    title: "节点拓扑 · " + policy,
+    title,
     content: lines.join("\n"),
     icon: "point.3.connected.trianglepath.dotted",
     "icon-color": "#3B82F6",
@@ -446,8 +500,10 @@ $("#list").addEventListener("click",e=>{const el=e.target.closest(".node");if(!e
 $("#grp").addEventListener("change",draw);$("#q").addEventListener("input",draw);
 $("#all").addEventListener("click",async()=>{const list=members().filter(n=>!/^(DIRECT|REJECT|REJECT-TINYGIF|REJECT-DROP|REJECT-NO-DROP)$/.test(n));
  let i=0;const worker=async()=>{while(i<list.length){await probe(list[i++])}};await Promise.all([worker(),worker(),worker()])});
+const want=new URLSearchParams(location.search).get("policy");
 fetch("/api/policies").then(r=>r.json()).then(d=>{data=d;
- $("#grp").innerHTML='<option value="__all__">全部节点</option>'+d.groups.map(g=>'<option value="'+esc(g.name)+'">'+esc(g.name)+"</option>").join("");draw()})
+ $("#grp").innerHTML='<option value="__all__">全部节点</option>'+d.groups.map(g=>'<option value="'+esc(g.name)+'">'+esc(g.name)+"</option>").join("");
+ if(want){$("#q").value=want;draw();probe(want)}else draw()})
  .catch(e=>$("#list").innerHTML='<div class="empty err">读取节点失败：'+esc(e)+"</div>");
 fetch("/api/local").then(r=>r.json()).then(o=>{$("#local").dataset.ip=o.ip||"";
  $("#local").innerHTML="本机出口："+(o.error?'<span class="err">'+esc(o.error)+"</span>":esc(o.ip)+" · "+owner(o).replace(/<div[^]*$/,""))});
