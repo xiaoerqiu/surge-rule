@@ -7,7 +7,6 @@ DOMAIN-SUFFIX,deepmind.google
 DOMAIN-SUFFIX,gemini.google.com
 DOMAIN-SUFFIX,generativeai.google
 # DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
-DOMAIN-SUFFIX,apis.google.com
 DOMAIN-KEYWORD,colab
 DOMAIN-KEYWORD,developerprofiles
 DOMAIN-KEYWORD,generativelanguage
@@ -65,7 +64,6 @@ DOMAIN-SUFFIX,openaiapi-site.azureedge.net
 DOMAIN-SUFFIX,openaicom.imgix.net
 DOMAIN-SUFFIX,segment.io
 DOMAIN-SUFFIX,sentry.io
-DOMAIN-SUFFIX,stripe.com
 DOMAIN-SUFFIX,turn.livekit.cloud
 DOMAIN-KEYWORD,openaicom-api
 IP-CIDR,24.199.123.28/32,no-resolve
@@ -85,8 +83,6 @@ DOMAIN-SUFFIX,perplexity.ai
 DOMAIN-SUFFIX,sora.com
 
 #grok
-DOMAIN-SUFFIX,x.ai
-DOMAIN-SUFFIX,grok.com
 
 #openrouter
 DOMAIN-SUFFIX,openrouter.ai
@@ -103,7 +99,6 @@ DOMAIN-SUFFIX,bitwarden.com
 
 #dcoker
 DOMAIN-KEYWORD,docker
-DOMAIN-KEYWORD,dockerhub
 
 #Claude入站地址
 IP-CIDR,160.79.104.0/23,no-resolve
