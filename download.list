@@ -1,0 +1,30 @@
+# 下载工具、BT、国内下载类域名（直连）
+# 替代 ACL4SSR 的 Download.list：原文件含 7 条 URL-REGEX，会触发 Surge「正则表达式执行时间过长」警告，这里改为域名规则
+PROCESS-NAME,Folx
+PROCESS-NAME,Thunder
+PROCESS-NAME,Transmission
+PROCESS-NAME,uTorrent
+PROCESS-NAME,WebTorrent
+PROCESS-NAME,WebTorrent Helper
+PROCESS-NAME,qbittorrent
+PROCESS-NAME,aria2c
+DOMAIN-KEYWORD,aria2
+DOMAIN-KEYWORD,torrent
+DOMAIN-KEYWORD,tracker
+DOMAIN-KEYWORD,xunlei
+DOMAIN-KEYWORD,sandai
+DOMAIN-SUFFIX,baidu.com
+DOMAIN-SUFFIX,n.shifen.com
+DOMAIN-SUFFIX,360.cn
+DOMAIN-SUFFIX,360.com
+DOMAIN-SUFFIX,360safe.com
+DOMAIN-SUFFIX,360totalsecurity.com
+DOMAIN-SUFFIX,qhimg.com
+DOMAIN-SUFFIX,qihoo.com
+DOMAIN-SUFFIX,so.com
+DOMAIN-SUFFIX,yunpan.cn
+DOMAIN-SUFFIX,yunpan.com
+DOMAIN,assets1.xboxlive.com
+DOMAIN,assets2.xboxlive.com
+DOMAIN,assets1.xboxlive.cn
+DOMAIN,assets2.xboxlive.cn
