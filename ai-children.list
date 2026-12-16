@@ -1,0 +1,17 @@
+# AI 工具的子进程（Claude、Codex 启动的 curl、git、node、python、MCP 服务等），需要 Surge Mac 6.13.0+
+# 必须放在 GEOIP,CN 之后、FINAL 之前：只接管前面规则都没命中的流量。
+# 放到前面会让子进程访问国内站点、npm 镜像、GitHub 下载也全部走美国节点。
+# AI 工具自身进程的流量由 ai-process.list 优先处理。
+
+# Claude 桌面版
+PROCESS-NAME,/Applications/Claude.app/,include-children
+# 桌面版自带的 Claude Code：由 disclaimer 启动，macOS 把它算作独立应用，上一条管不到
+PROCESS-NAME,claude,include-children
+# 终端安装的 Claude Code CLI
+PROCESS-NAME,/Users/*/.local/share/claude/versions/*,include-children
+
+# Codex 桌面版
+PROCESS-NAME,/Applications/ChatGPT.app/,include-children
+# Codex CLI 和后台 app-server
+PROCESS-NAME,codex,include-children
+PROCESS-NAME,/Users/*/.codex/*,include-children

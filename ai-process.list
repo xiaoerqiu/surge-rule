@@ -1,8 +1,10 @@
 # AI 工具相关进程（macOS）：Claude、Codex。配合 custom.conf 中放在局域网规则之后的 RULE-SET 使用
-# 进程名区分大小写
+# 进程名区分大小写。这里只管工具自身的进程，它们启动的子进程见 ai-children.list
 
 # Claude 桌面版主进程及 Electron 子进程：Claude、Claude Helper、Claude Helper (Renderer)、Claude Helper (Plugin)
 PROCESS-NAME,Claude*
+# 包内其余程序（更新程序 ShipIt、chrome-native-host 等），末尾的 / 表示匹配整个 App 包
+PROCESS-NAME,/Applications/Claude.app/
 
 # 桌面版自带的 Claude Code：~/Library/Application Support/Claude/claude-code/<版本>/.../claude.app/Contents/MacOS/claude
 PROCESS-NAME,claude
@@ -12,7 +14,7 @@ PROCESS-NAME,/Users/*/.local/share/claude/versions/*
 
 # ---------- Codex ----------
 # Codex 桌面版（内置在 ChatGPT.app）：ChatGPT 主进程、Codex (Aperitif)、Codex (Aperitif Renderer)、内置 codex CLI、cua_node 等
-PROCESS-NAME,/Applications/ChatGPT.app/*
+PROCESS-NAME,/Applications/ChatGPT.app/
 PROCESS-NAME,Codex*
 
 # Codex CLI：npm 安装、VS Code 扩展、ChatGPT.app 内置的原生二进制，进程名都是 codex

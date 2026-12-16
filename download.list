@@ -1,7 +1,8 @@
 # 下载工具、BT、国内下载类域名（直连）
 # 替代 ACL4SSR 的 Download.list：原文件含 7 条 URL-REGEX，会触发 Surge「正则表达式执行时间过长」警告，这里改为域名规则
 PROCESS-NAME,Folx
-PROCESS-NAME,Thunder
+# 迅雷的实际下载由包内 DownloadService 完成，需匹配整个 App 包及其子进程
+PROCESS-NAME,/Applications/Thunder.app/,include-children
 PROCESS-NAME,Transmission
 PROCESS-NAME,uTorrent
 PROCESS-NAME,WebTorrent
