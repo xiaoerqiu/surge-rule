@@ -35,3 +35,7 @@ DOMAIN-SUFFIX,hybgzs.com
 DOMAIN-SUFFIX,api-pro.mumu.163.com
 DOMAIN-SUFFIX,mumu.nie.netease.com
 DOMAIN-SUFFIX,a11.gdl.netease.com
+
+#腾讯ardot
+DOMAIN,ardot.tencent.com,DIRECT
+DOMAIN,mcp-gw.dingtalk.com,DIRECT
