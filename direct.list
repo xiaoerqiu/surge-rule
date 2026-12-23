@@ -26,7 +26,7 @@ DOMAIN-SUFFIX,qifu-api.baidubce.com
 
 
 #vps
-IP-CIDR,38.101.29.250/32,DIRECT
+IP-CIDR,38.101.29.250/32,no-resolve
 
 #ai公益站
 DOMAIN-SUFFIX,hybgzs.com
