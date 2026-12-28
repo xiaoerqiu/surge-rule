@@ -1,7 +1,7 @@
 # 美国银行分流规则
 # 来源：FDIC 在营银行名录（2026-12-18）、NCUA 信用社季报（2026-09），大行关联域名参考开源清单后逐个核对
-# 共 4858 条，核对日期 2026-12-23
-# 不含：独立券商（Fidelity、Robinhood、盈透等）、PayPal、Stripe、Wise、加密货币
+# 共 4862 条，核对日期 2026-12-23（Wise 于 2026-12-28 加入）
+# 不含：独立券商（Fidelity、Robinhood、盈透等）、PayPal、Stripe、加密货币
 # 不要改用 DOMAIN-KEYWORD,chase 这类关键词，会匹配到 purchase 等无关域名
 
 # Chase / J.P. Morgan
@@ -295,6 +295,11 @@ DOMAIN-SUFFIX,finicity.com
 DOMAIN-SUFFIX,yodlee.com
 DOMAIN-SUFFIX,mx.com
 DOMAIN-SUFFIX,akoya.com
+
+# Wise（原 TransferWise）
+# Wise 的 ASN（AS208550）没有广播任何 IP 段，网站和 App 跑在 Cloudflare、AWS 共享地址上，所以不加 IP 规则
+DOMAIN-SUFFIX,wise.com
+DOMAIN-SUFFIX,transferwise.com
 
 # 征信（开户、申卡）
 DOMAIN-SUFFIX,annualcreditreport.com
