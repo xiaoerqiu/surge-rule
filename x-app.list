@@ -1,6 +1,6 @@
-# X App 内调用的第三方服务，和 X 走同一个出口
-# 2026-12-30 抓包整理；以后抓到新的域名直接加在这里，两端会自动更新
-# 只写域名规则：引用时要排在 GEOIP 等 IP 类规则之前，避免触发本地 DNS 解析
+# X App 用到、但 twitter.list 没覆盖的目标，和 X 走同一个出口
+# 2026-12-30 抓包整理；以后抓到新的直接加在这里，两端会自动更新
+# 引用时排在 GEOIP 等会解析域名的规则之前；这里的 IP 规则都要带 no-resolve，避免触发本地 DNS 解析
 
 # Sardine
 DOMAIN-SUFFIX,sardine.ai
@@ -9,3 +9,8 @@ DOMAIN-SUFFIX,sardine.ai
 DOMAIN-SUFFIX,socure.io
 DOMAIN-SUFFIX,socure.us
 DOMAIN-SUFFIX,socure.com
+
+# X 自己的 IP：App 偶尔不用域名，直接连 IP
+IP-ASN,13414,no-resolve
+IP-ASN,35995,no-resolve
+IP-CIDR,199.96.56.0/21,no-resolve
