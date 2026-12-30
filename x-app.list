@@ -1,0 +1,11 @@
+# X App 内调用的第三方服务，和 X 走同一个出口
+# 2026-12-30 抓包整理；以后抓到新的域名直接加在这里，两端会自动更新
+# 只写域名规则：引用时要排在 GEOIP 等 IP 类规则之前，避免触发本地 DNS 解析
+
+# Sardine
+DOMAIN-SUFFIX,sardine.ai
+
+# Socure
+DOMAIN-SUFFIX,socure.io
+DOMAIN-SUFFIX,socure.us
+DOMAIN-SUFFIX,socure.com
